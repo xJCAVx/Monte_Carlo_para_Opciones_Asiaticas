@@ -103,7 +103,7 @@ with tab1:
 
     with st.container(border=True):
         st.subheader("Principio de Valuación Neutral al Riesgo")
-        st.markdown("El precio de la opción se obtiene por ***valuación neutral al riesgo***:" 
+        st.markdown("El precio de la opción se obtiene por ***valuación neutral al riesgo***: " 
                     "por ausencia de arbitraje (ganancias libres de riesgo), su precio es el valor presente de la esperanza de su payoff")
         st.latex(r'''C = e^{-rT}\,\mathbb{E}\!\left[(S_T-K)^+\right]''')
                 
@@ -157,11 +157,11 @@ with tab2:
             st.latex(r'''\ln S_t = \ln S_0 + \left(r-\tfrac12\sigma^2\right)t + \sigma W_t''')
             st.markdown(r"Como $W_t \sim \mathcal{N}(0,t)$ $ \Rightarrow $ $\mathbb{E}[W_t]=0$ y $\text{Var}[W_t]=t.$  Entonces:")
             st.latex(r'''\mathbb{E}[\ln S_t] = \ln S_0 + \left(r-\tfrac12\sigma^2\right)t, \qquad \operatorname{Var}[\ln S_t] = \sigma^2 t''')
-            st.markdown(r'''Además, para dos tiempos $s,t$, como $\operatorname{Cov}(W_s,W_t)=\min(s,t) \qquad \Rightarrow \qquad \operatorname{Cov}(\ln S_s,\ln S_t) = \sigma^2\min(s,t).$:''')
+            st.markdown(r'''Además, para dos tiempos $s,t$, como $\operatorname{Cov}(W_s,W_t)=\min(s,t) \qquad \Rightarrow \qquad \operatorname{Cov}(\ln S_s,\ln S_t) = \sigma^2\min(s,t)$:''')
             st.markdown(r"2. Ahora, podemos notar que el logaritmo del promedio geométrico es el promedio de los logaritmos:")
             st.latex(r'''L := \ln \bar S_{\text{geo}} = \frac1n\sum_{i=1}^n \ln S_{t_i}.''')
             st.markdown(r"Cada $\ln S_{t_i}$ es normal, y una combinación lineal de normales conjuntas es normal, así que $L\sim\mathcal{N}(m_G,v_G)$. Donde:")
-            st.markdown(r"Para fechas equiespaciadas $t_i = \frac{iT}n$, con $\sum_{i=1}^n i = \tfrac{n(n+1)}{2}$. Entonces $\bar t = \frac1n\sum_{i=1}^n t_i = \frac1n\sum_{i=1}\frac{iT}n = \frac{T(n+1)}{2n}$")
+            st.markdown(r"Para fechas equiespaciadas $t_i = \frac{iT}n$, con $\sum_{i=1}^n i = \tfrac{n(n+1)}{2}$. Entonces $\bar t = \frac1n\sum_{i=1}^n t_i = \frac1n\sum_{i=1}^n\frac{iT}n = \frac{T(n+1)}{2n}$")
             st.latex(r'''\Rightarrow m_G = \mathbb{E}[L] = \frac1n\sum_{i=1}^n \mathbb{E}[\ln S_{t_i}] = \ln S_0 + \left(r-\tfrac12\sigma^2\right) \bar t''')
             st.latex(r'''v_G = \operatorname{Var}[L] = \frac{1}{n^2}\sum_{i=1}^n\sum_{j=1}^n \operatorname{Cov}(\ln S_{t_i},\ln S_{t_j}) = \frac{\sigma^2}{n^2}\sum_{i=1}^n\sum_{j=1}^n \min(t_i,t_j) = \frac{\sigma^2 T}{n^3}\sum_{i=1}^n\sum_{j=1}^n \min(i,j)''')
             st.markdown(r"Dado que $\sum_{i=1}^n\sum_{j=1}^n \min(i,j) = \frac{n(n+1)(2n+1)}{6}$")
@@ -181,7 +181,7 @@ with tab2:
             st.markdown("Para la segunda parte, solo cambiamos $a=0$:")
             st.latex(r'''\mathbb{E}\!\left[K\,\mathbf{1}_{\{L>\ln K\}}\right] = K\int_{\ln K}^{\infty} \frac{1}{\sqrt{2\pi}\sqrt{v_G}}\,e^{-\frac{(\ell-m_G)^2}{2v_G}}\,d\ell = K\Phi(d_2), \qquad d_2=\frac{-\ln K+m_G}{\sqrt{v_G}}=d_1-\sqrt{v_G}''')
             st.markdown("Al juntarlo todo, obtenemos la formula para la call asiatica geometrica:")
-            st.latex(r'''\,C_{\text{geo}} = e^{-rT}\Big[\,e^{\,m_G+\frac12 v_G}\,N(d_1) - K\,N(d_2)\,\Big]\,''')
+            st.latex(r'''\,C_{\text{geo}} = e^{-rT}\Big[\,e^{\,m_G+\frac12 v_G}\,\Phi(d_1) - K\,\Phi(d_2)\,\Big]\,''')
 
     with st.container(border=True):
         st.subheader("Aquí entra Monte Carlo")
@@ -308,7 +308,7 @@ with tab4:
                 st.metric(label = "Precio Call Asiática Aritmética", value = f"{Precio_Arit_MC:.2f}", border = True)
                 
             with col_32:
-                st.metric(label = "Error Estandar", value = f"{SE_Arit_MC:.2f}", border = True)
+                st.metric(label = "Error EstÁndar", value = f"{SE_Arit_MC:.2f}", border = True)
                 
             with col_33:
                 st.metric(label = "Intervalo de Confianza al 95%",value = f"({IC_Arit_MC[0]:.2f}, {IC_Arit_MC[1]:.2f})", border = True)
@@ -322,10 +322,10 @@ with tab4:
             col_41, col_42, col_43 = st.columns(3)
             
             with col_41:
-                st.metric(label = "Precio Call Asiatica Geométrica Monte Carlo", value = f"{Precio_Geo_MC:.2f}", border = True)
+                st.metric(label = "Precio Call Asiática Geométrica Monte Carlo", value = f"{Precio_Geo_MC:.2f}", border = True)
                 
             with col_42:
-                st.metric(label = "Precio Call Asiatica Geométrica Formula Cerrada", value = f"{Precio_Geo_Formula:.2f}", border = True)
+                st.metric(label = "Precio Call Asiática Geométrica Formula Cerrada", value = f"{Precio_Geo_Formula:.2f}", border = True)
                             
             with col_43:
                 st.metric(label = "Intervalo de Confianza al 95%", value = f"({IC_Geo_MC[0]:.2f}, {IC_Geo_MC[1]:.2f})", border = True)                    
@@ -359,7 +359,7 @@ with tab4:
             
             # Información comparativa
             datos = {
-                    "Método Monte Carlo": ["Estandar", "Variables Antiteticas", "Variable Control"],
+                    "Método Monte Carlo": ["Estándar", "Variables Antitéticas", "Variable Control"],
                     "Precio": [Precio_Arit_MC, Precio_Arit_MC_Antitetico,Precio_Arit_MC_VariableC],
                     "Error estándar": [SE_Arit_MC, SE_Arit_MC_Antitetico,SE_Arit_MC_VariableC],
                     "Factor de Reducción":[1,FR_estandar_antitetico,FR_estandar_variablec],

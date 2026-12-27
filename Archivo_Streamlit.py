@@ -1,4 +1,12 @@
+import time
+import pandas as pd
 import streamlit as st
+from Implementacion import (Promedio_Trayectorias, 
+                            Precio_Call_Geometrica_Formula, 
+                            Simular_Trayectorias, 
+                            Call_Asiatica_MC, 
+                            Graficar_Trayectorias, 
+                            Calcular_Factor_de_Reducción)
 
 # Configuración de la página
 st.set_page_config(
@@ -50,7 +58,7 @@ st.markdown("""
 
 # Navegación
 tab1, tab2, tab3, tab4, tab5 = st.tabs(["Introducción", "Problemática","Solución y Metodología", "Implementación", "Conclusiones y Referencias"],
-                                       width = "stretch")
+                                        width = "stretch")
 
 # Introducción ------------------------------------------------------------------------------------------------------------------------------------------
 with tab1:    
@@ -143,7 +151,37 @@ with tab2:
         st.latex(r'''C_{\text{geo}} = e^{-rT}\left[\,e^{\,m_G + \frac{1}{2}v_G}\,\Phi(d_1) - K\,\Phi(d_2)\,\right], \qquad d_1 = \frac{m_G - \ln K + v_G}{\sqrt{v_G}}, \quad d_2 = d_1 - \sqrt{v_G}''')
         
         with st.expander("Demostración"):
-            st.subheader("")
+            st.markdown("1. Considerando la solución de la EDE de la introducción")
+            st.latex(r'''S_t = S_0\exp\!\left[\left(r-\tfrac12\sigma^2\right)t + \sigma W_t\right], \qquad W_t \sim \mathcal{N}(0,t)''')
+            st.markdown("Tomando logaritmo:")
+            st.latex(r'''\ln S_t = \ln S_0 + \left(r-\tfrac12\sigma^2\right)t + \sigma W_t''')
+            st.markdown(r"Como $W_t \sim \mathcal{N}(0,t)$ $ \Rightarrow $ $\mathbb{E}[W_t]=0$ y $\text{Var}[W_t]=t.$  Entonces:")
+            st.latex(r'''\mathbb{E}[\ln S_t] = \ln S_0 + \left(r-\tfrac12\sigma^2\right)t, \qquad \operatorname{Var}[\ln S_t] = \sigma^2 t''')
+            st.markdown(r'''Además, para dos tiempos $s,t$, como $\operatorname{Cov}(W_s,W_t)=\min(s,t) \qquad \Rightarrow \qquad \operatorname{Cov}(\ln S_s,\ln S_t) = \sigma^2\min(s,t).$:''')
+            st.markdown(r"2. Ahora, podemos notar que el logaritmo del promedio geométrico es el promedio de los logaritmos:")
+            st.latex(r'''L := \ln \bar S_{\text{geo}} = \frac1n\sum_{i=1}^n \ln S_{t_i}.''')
+            st.markdown(r"Cada $\ln S_{t_i}$ es normal, y una combinación lineal de normales conjuntas es normal, así que $L\sim\mathcal{N}(m_G,v_G)$. Donde:")
+            st.markdown(r"Para fechas equiespaciadas $t_i = \frac{iT}n$, con $\sum_{i=1}^n i = \tfrac{n(n+1)}{2}$. Entonces $\bar t = \frac1n\sum_{i=1}^n t_i = \frac1n\sum_{i=1}\frac{iT}n = \frac{T(n+1)}{2n}$")
+            st.latex(r'''\Rightarrow m_G = \mathbb{E}[L] = \frac1n\sum_{i=1}^n \mathbb{E}[\ln S_{t_i}] = \ln S_0 + \left(r-\tfrac12\sigma^2\right) \bar t''')
+            st.latex(r'''v_G = \operatorname{Var}[L] = \frac{1}{n^2}\sum_{i=1}^n\sum_{j=1}^n \operatorname{Cov}(\ln S_{t_i},\ln S_{t_j}) = \frac{\sigma^2}{n^2}\sum_{i=1}^n\sum_{j=1}^n \min(t_i,t_j) = \frac{\sigma^2 T}{n^3}\sum_{i=1}^n\sum_{j=1}^n \min(i,j)''')
+            st.markdown(r"Dado que $\sum_{i=1}^n\sum_{j=1}^n \min(i,j) = \frac{n(n+1)(2n+1)}{6}$")
+            st.latex(r'''\Rightarrow v_G = \frac{\sigma^2 T}{n^3}\cdot\frac{n(n+1)(2n+1)}{6} = \frac{\sigma^2\,T\,(n+1)(2n+1)}{6\,n^2}''')
+            st.markdown("3. Ya con esto podemos empezar a calcular el precio:")
+            st.markdown(r"Con $\bar S_{\text{geo}} = e^{L}$ y $L\sim\mathcal{N}(m_G,v_G)$, el precio es:")
+            st.latex(r'''C_{\text{geo}} = e^{-rT}\,\mathbb{E}\big[(e^{L}-K)^+\big]''')
+            st.markdown(r"El payoff es positivo cuando $e^{L}>K$, es decir $L>\ln K$")
+            st.latex(r'''\mathbb{E}[(e^{L}-K)^+] =  \mathbb{E}\!\left[e^L\,\mathbf{1}_{\{L>\ln K\}}\right] - \mathbb{E}\!\left[K\,\mathbf{1}_{\{L>\ln K\}}\right]''')
+            st.markdown("Para poder calcular estas esperanzas, haremos uso del siguiente lema:")
+            with st.expander("Lema"):
+                st.markdown(r"Sea $Y\sim N(m,s^2)$. Entonces, para cualesquiera números reales $a$ y $b$:")
+                st.latex(r'''\int_{b}^{\infty} e^{ay}\,\frac{1}{\sqrt{2\pi}\,s}\,e^{-\frac{(y-m)^2}{2s^2}}\,dy \;=\; e^{\,am+\frac12 a^2 s^2}\,\Phi(d), \qquad d=\frac{-b+m+as^2}{s}''')
+                st.markdown(r"donde $\Phi$ es la función de distribución acumulada de una $N(0,1)$.")
+            st.markdown(r"Para la primera parte, con $m=m_G$, $s=\sqrt{v_G}$, $a=1$ y $b=\ln K$.:")
+            st.latex(r'''\mathbb{E}\!\left[e^L\,\mathbf{1}_{\{L>\ln K\}}\right] = \int_{\ln K}^{\infty} e^{1\cdot\ell}\,\frac{1}{\sqrt{2\pi}\sqrt{v_G}}\,e^{-\frac{(\ell-m_G)^2}{2v_{G}}}\,d\ell = e^{\,m_{G}+\frac12 v_G}\,\Phi(d_1), \qquad d_1=\frac{-\ln K+m_G+v_G}{\sqrt{v_G}}''')
+            st.markdown("Para la segunda parte, solo cambiamos $a=0$:")
+            st.latex(r'''\mathbb{E}\!\left[K\,\mathbf{1}_{\{L>\ln K\}}\right] = K\int_{\ln K}^{\infty} \frac{1}{\sqrt{2\pi}\sqrt{v_G}}\,e^{-\frac{(\ell-m_G)^2}{2v_G}}\,d\ell = K\Phi(d_2), \qquad d_2=\frac{-\ln K+m_G}{\sqrt{v_G}}=d_1-\sqrt{v_G}''')
+            st.markdown("Al juntarlo todo, obtenemos la formula para la call asiatica geometrica:")
+            st.latex(r'''\,C_{\text{geo}} = e^{-rT}\Big[\,e^{\,m_G+\frac12 v_G}\,N(d_1) - K\,N(d_2)\,\Big]\,''')
 
     with st.container(border=True):
         st.subheader("Aquí entra Monte Carlo")
@@ -194,7 +232,152 @@ with tab3:
 # Implementación ----------------------------------------------------------------------------------------------------------------------------------------
 with tab4:
     st.header("Implementación")
+    st.markdown("#### Características del Derivado")
+    
+    # Inicializando los valores
+    if "S" not in st.session_state:
+        
+        # Para guardar las trayectorias 
+        st.session_state.S = None
+        
+        # Para guardar los parametros con los que se construyeron las trayectorias
+        st.session_state.parametros = None
+        
+    col_11, col_12, col_13, col_14, col_15 = st.columns(5)
+    
+    with col_11:
+        S_0 = st.number_input("Precio inicial", min_value=1.0, max_value = 1000.0, value = 100.0, step=1.0)
+    
+    with col_12:
+        K = st.number_input("Strike", min_value=1.0, max_value = 1000.0, value = 100.0, step=1.0)
+        
+    with col_13:
+        r = st.number_input("Tasa libre de riesgo", min_value=0.0, max_value = 0.30, value = 0.05, step=0.01)
+            
+    with col_14:
+        sigma = st.number_input("Volatilidad", min_value=0.01, max_value = 1.0, value = 0.20, step=0.01)
+            
+    with col_15:
+        T = st.number_input("Vencimiento", min_value=0.25, max_value = 5.0, value = 1.0, step=0.25)
+        
+    col_21, col_22, col_23, col_24, col_25 = st.columns(5)
+    
+    with col_21:
+        n = st.number_input("Número de fechas de monitoreo", min_value=1, max_value = 252, value = 12, step=1)
+    
+    with col_22:
+        M = st.number_input("Número de simulaciones", min_value=1000, max_value = 100_000, value = 10_000, step=1_000)
+    
+    with col_24:
+        st.space("small")
+        Boton_simulaciones = st.button("Simular trayectorias", type="secondary", width="stretch")
+        
+    with col_25:
+        st.space("small")
+        Boton_precio = st.button("Calcular precio", type="primary", width="stretch")
 
+    st.divider()
+
+    # Generación y guardado de las trayectorias
+    if Boton_simulaciones:
+        t0 = time.perf_counter()
+        st.session_state.S = Simular_Trayectorias(S_0, r, sigma, T, n, M) 
+        st.session_state.t_sim = time.perf_counter() - t0
+        st.session_state.parametros = dict(S_0=S_0, K=K, r=r, sigma=sigma, T=T, n=n, M=M)
+        
+    # Grafico de las trayectorias
+    if st.session_state.S is not None:
+        st.markdown("#### Trayectorias")
+        st.plotly_chart(Graficar_Trayectorias(st.session_state.S, T, K, n), use_container_width=True)
+
+    # Calculo del precio
+    if Boton_precio:
+        if st.session_state.S is None:
+            st.warning("Primero simula las trayectorias.")
+        else:
+            p = st.session_state.parametros
+            t0 = time.perf_counter()
+            Precio_Arit_MC, SE_Arit_MC, IC_Arit_MC = Call_Asiatica_MC(st.session_state.S, p["K"], p["r"], p["sigma"], p["T"], p["n"], p["M"])
+            t_MC_est = st.session_state.t_sim + (time.perf_counter() - t0)
+            
+            st.markdown("#### Resultados")
+            
+            col_31, col_32, col_33 = st.columns(3)
+            
+            with col_31:
+                st.metric(label = "Precio Call Asiática Aritmética", value = f"{Precio_Arit_MC:.2f}", border = True)
+                
+            with col_32:
+                st.metric(label = "Error Estandar", value = f"{SE_Arit_MC:.2f}", border = True)
+                
+            with col_33:
+                st.metric(label = "Intervalo de Confianza al 95%",value = f"({IC_Arit_MC[0]:.2f}, {IC_Arit_MC[1]:.2f})", border = True)
+        
+            st.divider()
+            
+            st.markdown("#### Validación")
+            Precio_Geo_MC, SE_Geo_MC, IC_Geo_MC = Call_Asiatica_MC(st.session_state.S, p["K"], p["r"], p["sigma"], p["T"], p["n"], p["M"],Tipo_Promedio = "Geométrico")
+            Precio_Geo_Formula = Precio_Call_Geometrica_Formula(p["S_0"], p["K"], p["r"], p["sigma"], p["T"], p["n"])
+            
+            col_41, col_42, col_43 = st.columns(3)
+            
+            with col_41:
+                st.metric(label = "Precio Call Asiatica Geométrica Monte Carlo", value = f"{Precio_Geo_MC:.2f}", border = True)
+                
+            with col_42:
+                st.metric(label = "Precio Call Asiatica Geométrica Formula Cerrada", value = f"{Precio_Geo_Formula:.2f}", border = True)
+                            
+            with col_43:
+                st.metric(label = "Intervalo de Confianza al 95%", value = f"({IC_Geo_MC[0]:.2f}, {IC_Geo_MC[1]:.2f})", border = True)                    
+            
+            if IC_Geo_MC[0] <= Precio_Geo_Formula <= IC_Geo_MC[1]:
+                st.success("La fórmula cerrada cae dentro del Intervalo de Confianza del Monte Carlo. El motor es correcto.")
+            else:
+                st.error("La fórmula cerrada queda fuera del Intervalo de Confianza. Revisa la convención de fechas o la fórmula.")
+        
+            st.divider()
+                    
+            st.markdown("#### Comparación de Técnicas")
+            
+            # Simulación con variables antiteticas
+            t0 = time.perf_counter()            
+            S_antitetico = Simular_Trayectorias(p["S_0"], p["r"], p["sigma"], p["T"], p["n"], p["M"], Reducción_Varianza = "Antitético")
+            Precio_Arit_MC_Antitetico, SE_Arit_MC_Antitetico, IC_Arit_MC_Antitetico = Call_Asiatica_MC(S_antitetico, p["K"], p["r"], p["sigma"], p["T"], p["n"], p["M"], Tipo_Promedio = "Aritmético", Reducción_Varianza = "Antitético")
+            t_MC_ant = time.perf_counter() - t0
+            
+            # Simulación con variable control
+            t0 = time.perf_counter()
+            Precio_Arit_MC_VariableC, SE_Arit_MC_VariableC, IC_Arit_MC_VariableC = Call_Asiatica_MC(st.session_state.S, p["K"], p["r"], p["sigma"], p["T"], p["n"], p["M"], Reducción_Varianza="Variable Control")
+            t_MC_vc = st.session_state.t_sim + (time.perf_counter() - t0)
+
+            # Calculo de Factor de Reducción
+            FR_estandar_antitetico, FR_estandar_variablec = Calcular_Factor_de_Reducción(SE_Arit_MC, SE_Arit_MC_Antitetico, SE_Arit_MC_VariableC)
+            
+            # Eficiencia de los metodos
+            Ef_antitetico = FR_estandar_antitetico * (t_MC_est / t_MC_ant)
+            Ef_variablec  = FR_estandar_variablec  * (t_MC_est / t_MC_vc)
+            
+            # Información comparativa
+            datos = {
+                    "Método Monte Carlo": ["Estandar", "Variables Antiteticas", "Variable Control"],
+                    "Precio": [Precio_Arit_MC, Precio_Arit_MC_Antitetico,Precio_Arit_MC_VariableC],
+                    "Error estándar": [SE_Arit_MC, SE_Arit_MC_Antitetico,SE_Arit_MC_VariableC],
+                    "Factor de Reducción":[1,FR_estandar_antitetico,FR_estandar_variablec],
+                    "Tiempo (s)": [t_MC_est, t_MC_ant, t_MC_vc],
+                    "Eficiencia": [1, Ef_antitetico, Ef_variablec]
+                }
+            df = pd.DataFrame(datos)
+            st.dataframe(df, hide_index = True)
+            
+            with st.expander("Factor de Reducción"):
+                st.markdown("Cuántas veces disminuye la varianza respecto al estandar, a igual número de trayectorias. Se lee: el metodo tiene ~ veces menos varianza que el estandar.")
+                st.latex(r'''\text{FR} = \frac{\text{SE}_{\text{crudo}}^2}{\text{SE}_{\text{téc}}^2}''')
+                
+            with st.expander("Eficiencia"):
+                st.markdown("La reducción de varianza ya descontando el costo en tiempo. Se lee: para alcanzar la misma precisión, el estandar necesitaría ~ veces más cómputo que el método")
+                st.latex(r'''\text{Eficiencia} = \text{FR} \times \frac{t_{\text{estandar}}}{t_{\text{método}}}''')
+                
+        
 # Conclusiones y referencias ----------------------------------------------------------------------------------------------------------------------------
 with tab5:
     st.header("Conclusiones y referencias")

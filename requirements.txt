@@ -1,0 +1,7 @@
+time
+numpy
+pandas
+scipy
+streamlit >= 1.25.0
+matplotlib
+plotly

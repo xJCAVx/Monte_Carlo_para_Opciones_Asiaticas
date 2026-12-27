@@ -380,9 +380,24 @@ with tab4:
         
 # Conclusiones y referencias ----------------------------------------------------------------------------------------------------------------------------
 with tab5:
-    st.header("Conclusiones y referencias")
+    st.header("Conclusiones")
+    st.markdown("- **Objetivo cumplido:** Valuamos una call asiática aritmética (que no tiene fórmula cerrada) por simulación Monte Carlo. "
+                "Donde los métodos analíticos se detienen, el Monte Carlo ofrece una alternativa flexible, pues solo requiere poder simular "
+                "trayectorias del subyacente y promediar el payoff traído a valor presente.")
+    st.markdown("- **Validación del motor:** El precio Monte Carlo de la asiática geométrica cayó dentro del intervalo de confianza alrededor "
+                "de su fórmula cerrada, lo que da confianza en que el motor de simulación es correcto.")
+    st.markdown("- **Reducción de varianza:** El Monte Carlo crudo converge con lentitud, y reducir su error exige un crecimiento desproporcionado "
+                "del número de simulaciones. Las técnicas de reducción de varianza ayudaron a atacar ese problema. Las variables antitéticas aportan una mejora "
+                "modesta, mientras que la variable de control produce una mejora de gran magnitud cuando se dispone de una "
+                "cantidad correlacionada con el pago y de valor esperado conocido. En este caso, la asiática geométrica cumplió ese papel casi a la perfección")
+    st.markdown("En conjunto, en este proyecto logramos ilustrar por qué la simulación estocástica es una herramienta fundamental en finanzas cuantitativas: " 
+                "su utilidad crece justamente en los problemas donde las fórmulas cerradas no alcanzan, y su eficiencia puede mejorarse de manera "
+                "sustancial sin sacrificar exactitud.")
 
 
-
-
-
+    st.header("Referencias")
+    st.write("- Kemna, A. G. Z., & Vorst, A. C. F. (1990). A pricing method for options based on average asset values. Journal of Banking & Finance, 14(1), 113–129.")
+    st.write("- Glasserman, P. (2003). Monte Carlo Methods in Financial Engineering. Springer.")
+    st.write("- Haug, E. G. (2007). The Complete Guide to Option Pricing Formulas (2nd ed.). McGraw-Hill.")
+    st.write("- Hull, J. C. (2022). Options, Futures, and Other Derivatives (11th ed.). Pearson.")
+    

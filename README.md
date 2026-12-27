@@ -8,6 +8,8 @@ Interactive web app that **prices arithmetic Asian options by Monte Carlo simula
 
 ![alt text](image-1.png)
 
+![alt text](image-2.png)
+
 ## Features
 
 - **Instrument** — Fixed-strike, average-price **arithmetic Asian call**, whose payoff depends on the average of the underlying over a set of monitoring dates (no closed form exists for the arithmetic average).
@@ -21,7 +23,7 @@ Interactive web app that **prices arithmetic Asian options by Monte Carlo simula
 ## Run locally
 
 ```bash
-git clone <https://github.com/xJCAVx/Monte_Carlo_para_Opciones_Asiaticas.git>
+git clone https://github.com/xJCAVx/Monte_Carlo_para_Opciones_Asiaticas.git
 cd Monte_Carlo_para_Opciones_Asiaticas
 pip install streamlit numpy pandas scipy plotly
 streamlit run Archivo_Streamlit.py
